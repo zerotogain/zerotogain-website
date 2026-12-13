@@ -1,6 +1,9 @@
 /* Zero To Gain Education — site interactions & animations */
 (function () {
   var doc = document, root = doc.documentElement;
+  /* Google Sheet reviews: paste the Apps Script Web app URL (ends with /exec) here.
+     Empty = reviews are only emailed (FormSubmit) and the review wall stays hidden. */
+  var REVIEWS_API = '';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* header shadow + back-to-top */
@@ -259,6 +262,10 @@
     function upd() { var s = full(); prev.textContent = s || prev.getAttribute('data-empty'); prev.classList.toggle('empty', !s); }
     chips.forEach(function (c) { c.addEventListener('click', function () { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); upd(); }); });
     own.addEventListener('input', upd); rsc.addEventListener('change', upd);
+    var rate = doc.getElementById('rrating'), stars = rv.querySelectorAll('.rstar');
+    function paint(n) { stars.forEach(function (s, i) { s.classList.toggle('on', i < n); s.setAttribute('aria-checked', i === n - 1 ? 'true' : 'false'); }); }
+    stars.forEach(function (s, i) { s.addEventListener('click', function () { rate.value = i + 1; paint(i + 1); }); });
+    if (rate) paint(Number(rate.value) || 5);
     doc.addEventListener('ztg:score', function () { rs.hidden = false; doc.getElementById('rscore-v').textContent = window.ztgQuizScore; upd(); });
     upd();
     function say(el, txt, ok) { el.textContent = txt; el.className = 'rmsg on' + (ok === false ? ' bad' : ''); }
@@ -271,8 +278,14 @@
       doc.getElementById('rqs').value = (window.ztgQuizScore && rsc.checked) ? window.ztgQuizScore : '-';
       var btn = doc.getElementById('rsend'), old = btn.innerHTML; btn.disabled = true; btn.textContent = rv.getAttribute('data-sending');
       var data = {}; new FormData(rv).forEach(function (v, k) { data[k] = v; });
-      fetch(rv.getAttribute('data-ajax'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      data.Language = root.getAttribute('lang') || 'bn';
+      var req = REVIEWS_API
+        ? fetch(REVIEWS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (j) { if (!j.ok) throw new Error(j.error); return j; })
+        : fetch(rv.getAttribute('data-ajax'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      req
         .then(function () { say(msg, rv.getAttribute('data-ok')); rv.classList.add('sent'); btn.innerHTML = old; })
         .catch(function () { say(msg, rv.getAttribute('data-err'), false); btn.disabled = false; btn.innerHTML = old; });
     });
@@ -287,6 +300,32 @@
       if (s) { copy(s); say(doc.getElementById('rmsg2'), fb.getAttribute('data-copied')); }
       var u = fb.getAttribute('data-fb'); if (u) window.open(u, '_blank', 'noopener');
     });
+  }
+
+  /* review wall: approved reviews from the Google Sheet */
+  var walls = doc.querySelectorAll('.rwall');
+  if (walls.length && REVIEWS_API && window.fetch) {
+    fetch(REVIEWS_API).then(function (r) { return r.json(); }).then(function (j) {
+      var list = (j && j.reviews) || [];
+      if (!list.length) return;
+      var lang = root.getAttribute('lang') || 'bn', loc = lang === 'bn' ? 'bn-BD' : lang === 'ja' ? 'ja-JP' : 'en-GB';
+      var sum = 0; list.forEach(function (x) { sum += x.rating; });
+      walls.forEach(function (w) {
+        var grid = w.querySelector('.rwall__grid'), max = Number(w.getAttribute('data-max')) || list.length;
+        var avg = w.querySelector('.rwall__avg');
+        if (avg) avg.textContent = '★ ' + (sum / list.length).toFixed(1) + ' · ' + list.length + ' ' + w.getAttribute('data-count');
+        list.slice(0, max).forEach(function (x) {
+          var c = doc.createElement('figure'); c.className = 'rcard';
+          var st = doc.createElement('div'); st.className = 'rcard__stars'; st.setAttribute('aria-label', x.rating + '/5');
+          st.textContent = new Array(x.rating + 1).join('★') + new Array(6 - x.rating).join('☆');
+          var q = doc.createElement('blockquote'); q.textContent = x.text;
+          var cap = doc.createElement('figcaption'), b = doc.createElement('b'); b.textContent = x.name; cap.appendChild(b);
+          if (x.date) { var d = new Date(x.date + 'T00:00:00'), s = doc.createElement('small'); s.textContent = isNaN(d) ? x.date : d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }); cap.appendChild(s); }
+          c.appendChild(st); c.appendChild(q); c.appendChild(cap); grid.appendChild(c);
+        });
+        w.hidden = false; var sec = w.closest('.rwall-sec'); if (sec) sec.hidden = false;
+      });
+    }).catch(function () {});
   }
 
   /* play videos only when visible (saves data on phones) */

@@ -761,3 +761,19 @@ button.feature--link{appearance:none;-webkit-appearance:none}
 .scene--photo .sunset{mix-blend-mode:normal}
 .scene--photo .sunglow{animation:sunGlow 6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 @keyframes sunGlow{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+
+/* ---------- star rating + review wall (Google Sheet reviews) ---------- */
+.rstars{display:flex;gap:6px;margin-bottom:4px}
+.rstar{font:inherit;font-size:30px;line-height:1;background:none;border:0;padding:2px;cursor:pointer;color:#cfd6e2;transition:transform .15s,color .15s}
+.rstar.on{color:var(--gold)}
+.rstar:hover{transform:scale(1.15)}
+.rstar:focus-visible{outline:2px solid var(--royal);outline-offset:2px;border-radius:6px}
+.rwall__avg{display:inline-block;margin-top:6px;background:#fff7e0;color:var(--gold-deep);font-weight:700;border-radius:999px;padding:4px 14px}
+.rwall__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.rcard{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.rcard__stars{color:var(--gold);font-size:19px;letter-spacing:2px}
+.rcard blockquote{margin:0;white-space:pre-line;color:var(--ink);flex:1}
+.rcard figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px dashed var(--line);padding-top:10px}
+.rcard figcaption b{color:var(--navy)}
+.rcard figcaption small{color:var(--muted);font-size:13px;white-space:nowrap}
+.rwall__more{text-align:center;margin-top:22px}
