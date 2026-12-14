@@ -30,11 +30,42 @@
   });
   doc.querySelectorAll('.nav .dropdown a').forEach(function (a) { a.addEventListener('click', closeMenu); });
 
-  /* ticker: speed proportional to length, tap to pause */
+  /* ticker: speed proportional to length, tap to pause.
+     Text comes from js/notice.js (one file for every page); the text in the HTML is the fallback. */
   var tick = doc.querySelector('.ticker__move');
+  function tickSpeed() { var w = tick.scrollWidth / 2; tick.style.setProperty('--tick-dur', Math.max(18, w / 70) + 's'); }
+  function applyNotice() {
+    var N = window.ZTG_NOTICE; if (!N) return;
+    var lang = root.getAttribute('lang') || 'bn';
+    var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var items = [];
+    (N.special || []).forEach(function (x) {
+      if (x && x[lang] && (!x.from || today >= x.from) && (!x.to || today <= x.to)) items.push(String(x[lang]));
+    });
+    var normal = ((N.normal || {})[lang] || []).map(String);
+    if (!items.length || N.keepNormal !== false) items = items.concat(normal);
+    items = items.filter(function (t) { return t.trim(); });
+    if (!items.length) return;
+    tick.textContent = '';
+    items.concat(items).forEach(function (t) {
+      var sp = doc.createElement('span'); sp.className = 'ticker__item';
+      t.split(/(কাউন্সেলিং)/).forEach(function (part) {
+        if (part === 'কাউন্সেলিং') { var b = doc.createElement('span'); b.className = 'bnx'; b.textContent = part; sp.appendChild(b); }
+        else if (part) sp.appendChild(doc.createTextNode(part));
+      });
+      tick.appendChild(sp);
+    });
+    tickSpeed();
+  }
   if (tick) {
-    var w = tick.scrollWidth / 2; tick.style.setProperty('--tick-dur', Math.max(18, w / 70) + 's');
+    tickSpeed();
     var tk = doc.querySelector('.ticker'); tk.addEventListener('click', function () { tk.classList.toggle('paused'); });
+    var me = doc.querySelector('script[src*="js/main.js"]');
+    if (me) {
+      var ns = doc.createElement('script');
+      ns.src = me.getAttribute('src').replace(/main\.js.*$/, 'notice.js') + '?v=' + Math.floor(Date.now() / 600000);
+      ns.onload = applyNotice; doc.head.appendChild(ns);
+    }
   }
 
   /* reveal on scroll */
