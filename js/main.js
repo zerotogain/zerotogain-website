@@ -279,6 +279,7 @@
       var btn = doc.getElementById('rsend'), old = btn.innerHTML; btn.disabled = true; btn.textContent = rv.getAttribute('data-sending');
       var data = {}; new FormData(rv).forEach(function (v, k) { data[k] = v; });
       data.Language = root.getAttribute('lang') || 'bn';
+      if (!String(data.Phone || '').trim()) data.Phone = '-'; /* phone is optional */
       var req = REVIEWS_API
         ? fetch(REVIEWS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -302,27 +303,77 @@
     });
   }
 
-  /* review wall: approved reviews from the Google Sheet */
+  /* review wall: approved reviews from the Google Sheet.
+     Shows one compact summary; tapping it opens all reviews in a sheet (like comments). */
   var walls = doc.querySelectorAll('.rwall');
   if (walls.length && REVIEWS_API && window.fetch) {
     fetch(REVIEWS_API).then(function (r) { return r.json(); }).then(function (j) {
       var list = (j && j.reviews) || [];
       if (!list.length) return;
       var lang = root.getAttribute('lang') || 'bn', loc = lang === 'bn' ? 'bn-BD' : lang === 'ja' ? 'ja-JP' : 'en-GB';
-      var sum = 0; list.forEach(function (x) { sum += x.rating; });
+      var T = {
+        bn: { title: 'রিভিউ', count: function (n) { return n + 'টি রিভিউ'; }, all: 'সব রিভিউ দেখুন', close: 'বন্ধ করুন', write: '⭐ আপনিও রিভিউ দিন' },
+        en: { title: 'Reviews', count: function (n) { return n + (n === '1' ? ' review' : ' reviews'); }, all: 'See all reviews', close: 'Close', write: '⭐ Write a review' },
+        ja: { title: 'レビュー', count: function (n) { return n + '件のレビュー'; }, all: 'すべてのレビューを見る', close: '閉じる', write: '⭐ レビューを書く' }
+      }[lang] || null;
+      if (!T) return;
+      function num(n, d) { try { return Number(n).toLocaleString(loc, d == null ? {} : { minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e) { return d == null ? String(n) : Number(n).toFixed(d); } }
+      function el(tag, cls, txt) { var e = doc.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+      function starTxt(n) { return new Array(n + 1).join('★') + new Array(6 - n).join('☆'); }
+      function when(x) { if (!x.date) return ''; var d = new Date(x.date + 'T00:00:00'); return isNaN(d) ? x.date : d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }); }
+      var sum = 0, dist = [0, 0, 0, 0, 0, 0];
+      list.forEach(function (x) { sum += x.rating; dist[x.rating]++; });
+      var avgN = sum / list.length, avgS = num(avgN, 1), cnt = T.count(num(list.length)), full = Math.round(avgN);
+
+      /* the sheet (built once, shared by every wall on the page) */
+      var sheet = el('div', 'rsheet'); sheet.hidden = true;
+      sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'rsheet-title');
+      var shade = el('div', 'rsheet__shade'), panel = el('div', 'rsheet__panel');
+      var head = el('div', 'rsheet__head'), h = el('h3', null, T.title + ' (' + num(list.length) + ')'); h.id = 'rsheet-title';
+      var x = el('button', 'rsheet__x', '×'); x.type = 'button'; x.setAttribute('aria-label', T.close);
+      head.appendChild(h); head.appendChild(x);
+      var ov = el('div', 'rsheet__ov'), big = el('div', 'rsheet__big');
+      big.appendChild(el('b', null, avgS)); big.appendChild(el('span', 'rstars-s', starTxt(full))); big.appendChild(el('small', null, cnt));
+      var bars = el('div', 'rsheet__bars');
+      for (var k = 5; k >= 1; k--) {
+        var row = el('div', 'rbar'), tr = el('span', 'rbar__t'), fill = el('span', 'rbar__f');
+        fill.style.width = (dist[k] / list.length * 100) + '%'; tr.appendChild(fill);
+        row.appendChild(el('span', 'rbar__k', num(k) + '★')); row.appendChild(tr); row.appendChild(el('span', 'rbar__n', num(dist[k])));
+        bars.appendChild(row);
+      }
+      ov.appendChild(big); ov.appendChild(bars);
+      var ul = el('ul', 'rsheet__list');
+      list.forEach(function (r) {
+        var li = el('li', 'rcmt'), av = el('span', 'rcmt__av', (r.name || '?').trim().charAt(0).toUpperCase());
+        av.setAttribute('aria-hidden', 'true');
+        var body = el('div', 'rcmt__body'), top = el('div', 'rcmt__top');
+        top.appendChild(el('b', null, r.name)); top.appendChild(el('small', null, when(r)));
+        var st = el('div', 'rstars-s', starTxt(r.rating)); st.setAttribute('aria-label', r.rating + '/5');
+        body.appendChild(top); body.appendChild(st); body.appendChild(el('p', null, r.text));
+        li.appendChild(av); li.appendChild(body); ul.appendChild(li);
+      });
+      var foot = el('div', 'rsheet__foot'), wr = el('a', 'btn btn--red', T.write);
+      var wlink = doc.querySelector('.rwall__more a'); wr.href = wlink ? wlink.getAttribute('href') : '#review-form';
+      foot.appendChild(wr);
+      panel.appendChild(head); panel.appendChild(ov); panel.appendChild(ul); panel.appendChild(foot);
+      sheet.appendChild(shade); sheet.appendChild(panel); doc.body.appendChild(sheet);
+      var opener = null;
+      function openSheet(btn) { opener = btn; sheet.hidden = false; root.classList.add('rsheet-open'); ul.scrollTop = 0; requestAnimationFrame(function () { sheet.classList.add('on'); }); x.focus(); }
+      function closeSheet() { sheet.classList.remove('on'); root.classList.remove('rsheet-open'); setTimeout(function () { sheet.hidden = true; }, 250); if (opener) opener.focus(); }
+      x.addEventListener('click', closeSheet); shade.addEventListener('click', closeSheet);
+      wr.addEventListener('click', closeSheet);
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+
       walls.forEach(function (w) {
-        var grid = w.querySelector('.rwall__grid'), max = Number(w.getAttribute('data-max')) || list.length;
-        var avg = w.querySelector('.rwall__avg');
-        if (avg) avg.textContent = '★ ' + (sum / list.length).toFixed(1) + ' · ' + list.length + ' ' + w.getAttribute('data-count');
-        list.slice(0, max).forEach(function (x) {
-          var c = doc.createElement('figure'); c.className = 'rcard';
-          var st = doc.createElement('div'); st.className = 'rcard__stars'; st.setAttribute('aria-label', x.rating + '/5');
-          st.textContent = new Array(x.rating + 1).join('★') + new Array(6 - x.rating).join('☆');
-          var q = doc.createElement('blockquote'); q.textContent = x.text;
-          var cap = doc.createElement('figcaption'), b = doc.createElement('b'); b.textContent = x.name; cap.appendChild(b);
-          if (x.date) { var d = new Date(x.date + 'T00:00:00'), s = doc.createElement('small'); s.textContent = isNaN(d) ? x.date : d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }); cap.appendChild(s); }
-          c.appendChild(st); c.appendChild(q); c.appendChild(cap); grid.appendChild(c);
-        });
+        var grid = w.querySelector('.rwall__grid');
+        var b = el('button', 'rsum'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+        var sc = el('span', 'rsum__score'); sc.appendChild(el('b', null, avgS)); sc.appendChild(el('span', 'rstars-s', starTxt(full)));
+        var mid = el('span', 'rsum__mid'); mid.appendChild(el('span', 'rsum__count', cnt));
+        var lt = list[0]; mid.appendChild(el('span', 'rsum__latest', '“' + lt.text.replace(/\s+/g, ' ') + '” — ' + lt.name));
+        var go = el('span', 'rsum__go', T.all + ' ›');
+        b.appendChild(sc); b.appendChild(mid); b.appendChild(go);
+        b.addEventListener('click', function () { openSheet(b); });
+        grid.className = 'rwall__sum'; grid.appendChild(b);
         w.hidden = false; var sec = w.closest('.rwall-sec'); if (sec) sec.hidden = false;
       });
     }).catch(function () {});

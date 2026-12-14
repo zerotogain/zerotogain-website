@@ -79,7 +79,8 @@ function doPost(e) {
     var rating = Math.min(5, Math.max(1, Number(data.Rating) || 5));
     var score = clean_(data['Quiz score'], 40);
     var lang = clean_(data.Language, 5);
-    if (!name || !phone || !text) return json_({ ok: false, error: 'missing' });
+    if (!phone) phone = '-'; // phone is optional
+    if (!name || !text) return json_({ ok: false, error: 'missing' });
 
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);

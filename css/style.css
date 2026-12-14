@@ -777,3 +777,47 @@ button.feature--link{appearance:none;-webkit-appearance:none}
 .rcard figcaption b{color:var(--navy)}
 .rcard figcaption small{color:var(--muted);font-size:13px;white-space:nowrap}
 .rwall__more{text-align:center;margin-top:22px}
+
+/* review summary + all-reviews sheet */
+.opt{color:var(--muted);font-weight:400;font-size:.9em}
+.rwall .sec-head{margin-bottom:18px}
+.rwall__sum{max-width:720px;margin:0 auto}
+.rstars-s{color:var(--gold);letter-spacing:1px}
+.rsum{display:flex;align-items:center;gap:16px;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px 18px;cursor:pointer;transition:box-shadow .25s,transform .25s}
+.rsum:hover,.rsum:focus-visible{box-shadow:var(--shadow);transform:translateY(-2px)}
+.rsum__score{display:flex;flex-direction:column;align-items:center;flex:none;padding-right:16px;border-right:1px dashed var(--line)}
+.rsum__score b{font-size:30px;line-height:1.1;color:var(--navy)}
+.rsum__score .rstars-s{font-size:14px}
+.rsum__mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rsum__count{font-weight:700;color:var(--navy)}
+.rsum__latest{color:var(--muted);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rsum__go{flex:none;color:var(--red);font-weight:700;font-size:14px;white-space:nowrap}
+@media (max-width:560px){.rsum{flex-wrap:wrap;gap:12px}.rsum__go{width:100%;text-align:center;border-top:1px dashed var(--line);padding-top:10px}}
+.rsheet-open,.rsheet-open body{overflow:hidden}
+.rsheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.rsheet__shade{position:absolute;inset:0;background:rgba(15,47,94,.45);opacity:0;transition:opacity .25s}
+.rsheet__panel{position:relative;background:#fff;width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s var(--ease,ease);box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.rsheet.on .rsheet__shade{opacity:1}.rsheet.on .rsheet__panel{transform:none}
+@media (min-width:700px){.rsheet{align-items:center}.rsheet__panel{border-radius:22px;max-height:82vh}}
+.rsheet__head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;border-bottom:1px solid var(--line)}
+.rsheet__head h3{margin:0;color:var(--navy);font-size:20px}
+.rsheet__x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.rsheet__ov{display:flex;gap:18px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg-soft)}
+.rsheet__big{display:flex;flex-direction:column;align-items:center;flex:none}
+.rsheet__big b{font-size:34px;line-height:1.1;color:var(--navy)}
+.rsheet__big small{color:var(--muted);font-size:12.5px}
+.rsheet__bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.rbar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.rbar__k{width:28px;text-align:right}.rbar__n{width:22px}
+.rbar__t{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.rbar__f{display:block;height:100%;background:var(--gold);border-radius:9px}
+.rsheet__list{list-style:none;margin:0;padding:6px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+.rcmt{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rcmt:last-child{border-bottom:0}
+.rcmt__av{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.rcmt__body{flex:1;min-width:0}
+.rcmt__top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rcmt__top b{color:var(--navy)}.rcmt__top small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.rcmt .rstars-s{font-size:14px;margin:2px 0 4px}
+.rcmt p{margin:0;white-space:pre-line;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+.rsheet__foot{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center}
