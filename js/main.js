@@ -3,7 +3,7 @@
   var doc = document, root = doc.documentElement;
   /* Google Sheet reviews: paste the Apps Script Web app URL (ends with /exec) here.
      Empty = reviews are only emailed (FormSubmit) and the review wall stays hidden. */
-  var REVIEWS_API = 'https://script.google.com/macros/s/AKfycbyWAqfFkv81N7eYxDVA84cDf2JVePIFpnR8x4TWLsKp1MNezeir2EONn6rcBKXb6XYXqg/exec';
+  var REVIEWS_API = 'https://script.google.com/macros/s/AKfycbzbYChEe8ZJFAT1KHwKMDArpwuu3S7T5g5ZCSjCmFYlb7pmHpYBdoRi-nMfQimIn8W60w/exec';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* header shadow + back-to-top */
