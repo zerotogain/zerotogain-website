@@ -312,7 +312,7 @@
       if (!list.length) return;
       var lang = root.getAttribute('lang') || 'bn', loc = lang === 'bn' ? 'bn-BD' : lang === 'ja' ? 'ja-JP' : 'en-GB';
       var T = {
-        bn: { title: 'রিভিউ', count: function (n) { return n + 'টি রিভিউ'; }, all: 'সব রিভিউ দেখুন', close: 'বন্ধ করুন', write: '⭐ আপনিও রিভিউ দিন' },
+        bn: { title: 'রিভিউ', count: function (n) { return n + 'টি রিভিউ'; }, all: 'সব রিভিউ দেখুন', close: 'বন্ধ করুন', write: '⭐ রিভিউ দিন' },
         en: { title: 'Reviews', count: function (n) { return n + (n === '1' ? ' review' : ' reviews'); }, all: 'See all reviews', close: 'Close', write: '⭐ Write a review' },
         ja: { title: 'レビュー', count: function (n) { return n + '件のレビュー'; }, all: 'すべてのレビューを見る', close: '閉じる', write: '⭐ レビューを書く' }
       }[lang] || null;
