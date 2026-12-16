@@ -43,12 +43,21 @@
       if (x && x[lang] && (!x.from || today >= x.from) && (!x.to || today <= x.to)) items.push(String(x[lang]));
     });
     var normal = ((N.normal || {})[lang] || []).map(String);
-    if (!items.length || N.keepNormal !== false) items = items.concat(normal);
     items = items.filter(function (t) { return t.trim(); });
+    normal = normal.filter(function (t) { return t.trim(); });
+    var hot = items.slice(); /* special notices are highlighted */
+    if (!items.length) items = normal;
+    else if (N.keepNormal !== false && normal.length) {
+      /* special notice repeats before every normal one */
+      var sp0 = items, mix = [];
+      for (var i = 0; i < Math.max(normal.length, sp0.length); i++) { mix.push(sp0[i % sp0.length]); if (normal[i]) mix.push(normal[i]); }
+      items = mix;
+    }
     if (!items.length) return;
     tick.textContent = '';
     items.concat(items).forEach(function (t) {
       var sp = doc.createElement('span'); sp.className = 'ticker__item';
+      if (hot.indexOf(t) > -1) { var h = doc.createElement('span'); h.className = 'ticker__hot'; h.textContent = t; sp.appendChild(h); tick.appendChild(sp); return; }
       t.split(/(কাউন্সেলিং)/).forEach(function (part) {
         if (part === 'কাউন্সেলিং') { var b = doc.createElement('span'); b.className = 'bnx'; b.textContent = part; sp.appendChild(b); }
         else if (part) sp.appendChild(doc.createTextNode(part));

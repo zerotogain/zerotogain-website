@@ -821,3 +821,9 @@ button.feature--link{appearance:none;-webkit-appearance:none}
 .rcmt .rstars-s{font-size:14px;margin:2px 0 4px}
 .rcmt p{margin:0;white-space:pre-line;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
 .rsheet__foot{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center}
+
+/* ---------- highlighted special notice ---------- */
+.ticker__hot{display:inline-block;padding:1px 16px;border-radius:999px;font-weight:700;color:#8a0f22;background:linear-gradient(100deg,#ffd54a 0%,#ffd54a 38%,#fffbe6 50%,#ffd54a 62%,#ffd54a 100%) 100% 0/260% 100%;box-shadow:0 0 0 2px rgba(255,255,255,.55);animation:hotshine 2.2s linear infinite,hotpulse 1.5s ease-in-out infinite}
+@keyframes hotshine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes hotpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(255,255,255,.55)}50%{transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 14px 3px rgba(255,213,74,.75)}}
+@media (prefers-reduced-motion:reduce){.ticker__hot{animation:none}}
