@@ -430,42 +430,6 @@
     }, { threshold: 0.35 });
     vids.forEach(function (v) { vio.observe(v); });
   }
-
-  /* sakura petals */
-  var cv = doc.getElementById('sakura');
-  if (cv && !reduce && cv.getContext) {
-    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), petals = [];
-    var count = window.innerWidth < 700 ? 14 : 26;
-    function size() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); window.addEventListener('resize', size);
-    function petal(init) {
-      return { x: Math.random() * W, y: init ? Math.random() * H : -20, s: 7 + Math.random() * 8,
-        vy: .45 + Math.random() * .8, vx: -.3 + Math.random() * .9, a: Math.random() * 6.28, va: (Math.random() - .5) * .03,
-        sw: Math.random() * 6.28, o: .55 + Math.random() * .4, hue: Math.random() > .5 ? '#F7B9C8' : '#FAD1DB' };
-    }
-    for (var i = 0; i < count; i++) petals.push(petal(true));
-    var running = true;
-    doc.addEventListener('visibilitychange', function () { running = !doc.hidden; if (running) requestAnimationFrame(draw); });
-    function drawPetal(p) {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, .62 + .38 * Math.sin(p.sw));
-      ctx.globalAlpha = p.o; ctx.fillStyle = p.hue; ctx.beginPath();
-      ctx.moveTo(0, -p.s); ctx.bezierCurveTo(p.s * .9, -p.s * .6, p.s * .7, p.s * .6, 0, p.s);
-      ctx.bezierCurveTo(-p.s * .7, p.s * .6, -p.s * .9, -p.s * .6, 0, -p.s); ctx.fill();
-      ctx.globalAlpha = p.o * .5; ctx.strokeStyle = '#E88FA6'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, -p.s * .6); ctx.lineTo(0, p.s * .6); ctx.stroke();
-      ctx.restore();
-    }
-    function draw() {
-      if (!running) return;
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < petals.length; i++) {
-        var p = petals[i]; p.sw += .03; p.y += p.vy; p.x += p.vx + Math.sin(p.sw) * .6; p.a += p.va;
-        if (p.y > H + 20 || p.x > W + 30 || p.x < -30) petals[i] = petal(false);
-        drawPetal(p);
-      }
-      requestAnimationFrame(draw);
-    }
-    requestAnimationFrame(draw);
-  }
 })();
 
 /* v2: feature / certificate modals */
